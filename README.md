@@ -1,134 +1,172 @@
-# Blind Barter — Private Fairness Check (Zama FHEVM)
+# Invisible District Cleanliness (ZAMA FHEVM)
 
-A production‑ready dApp that lets two parties propose their valuations **privately** and proves on‑chain whether the swap is **fair within a tolerance** (±X%). Raw numbers never leave the browser.
-
-> **Network:** Sepolia
+> Crowd‑sourced **noise & trash** ratings with **Fully Homomorphic Encryption** on ZAMA FHEVM. Residents submit scores **privately**; the contract publishes **only a district label**: `0 = BAD`, `1 = OK`, `2 = CLEAN`.
 
 ---
 
-## ✨ What it does
+## ✨ What this project solves
 
-* **Blind valuations:** Each party encrypts a 64‑bit integer valuation in the browser using Zama’s Relayer SDK. The contract receives only ciphertext handles.
-* **Homomorphic fairness check:** On‑chain, the contract computes whether the exchange is fair within ±X% using FHE arithmetic over ciphertexts. Criterion (symmetric):
-  `max(A,B) * 10_000 ≤ min(A,B) * (10_000 + tolBps)`
-  (basis‑points math, no division, all in `euint64`).
-* **Zero disclosure:** The contract returns **only an encrypted boolean** (fair/not). Parties or the public (depending on ACL) decrypt the flag off‑chain.
-* **Official stack only:** Solidity `@fhevm/solidity` + Relayer SDK (`createInstance`, `createEncryptedInput`, `publicDecrypt`).
+Traditional feedback apps leak granular data. Here, each resident encrypts their ratings; the smart contract aggregates them **homomorphically** and releases **only** a coarse cleanliness label per district. No individual complaints, sums, or counts are revealed on-chain.
 
 ---
 
-## 🧩 Architecture
+## 🧠 Architecture
 
-1. **Frontend (static HTML)** encrypts each valuation as `euint64` (Relayer SDK → handle + `inputProof`).
-2. **Smart contract** (FHEVM) ingests ciphertexts; when both are present, computes the fairness predicate with FHE ops (`FHE.lt`, `FHE.select`, `FHE.mul`, `FHE.le`).
-3. **Decryption**: The result `ebool` is made publicly decryptable for easy UX (can be changed to user‑only via EIP‑712 `userDecrypt`).
+* **Smart Contract (ZAMA FHEVM)** — collects encrypted scores and computes the label on-chain using official ZAMA Solidity library (`@fhevm/solidity`).
+  **Deployed (Sepolia):** `0xa6693f7F4f21715adEAb3461457A1195bddB366a`
+* **Frontend** — a single static page using **ethers v6** and **ZAMA Relayer SDK** to encrypt inputs and decrypt the public label.
+  **Entry point:** `frontend/public/index.html`
 
----
+**Privacy model:**
 
-## 🛠️ Main features
-
-* End‑to‑end **private fairness** check (±X% in basis points).
-* **No plaintext** valuations on chain or server.
-* **Event‑driven UX** (`FairnessComputed`) and graceful handling when the counterparty hasn’t submitted yet.
-* Works from **any static host** (single file app in `frontend/public/index.html`).
-* Radically different, modern UI themes; logic stays identical.
+* Inputs: two encrypted `euint8` scores (`noise`, `trash`).
+* Aggregates: encrypted sums & counts stay private.
+* Public output: **only the label** (`0/1/2`) is made publicly decryptable.
 
 ---
 
-## 🚀 Quick start
+## 🧩 Main Features
 
-### 1) Download
+* Private rating submission (`0..100`) for **Noise** and **Trash**.
+* Per‑district aggregation with IDs you define (e.g., `101`, `Downtown` → `101`).
+* Public label computation: `BAD / OK / CLEAN` (no raw numbers exposed).
+* Admin controls for **thresholds** (`OK ≥ x`, `CLEAN ≥ y`).
+* Works out‑of‑the‑box on **Sepolia** with MetaMask + ZAMA Relayer SDK.
 
-Choose one:
+---
 
-* **Clone**
+## 📁 Directory
 
-  ```bash
-  git clone https://github.com/<OWNER>/<REPO>.git
-  cd <REPO>
-  ```
-* **Download ZIP**
-  [https://github.com/](https://github.com/)**<OWNER>/<REPO>**/archive/refs/heads/main.zip
-
-> Replace `<OWNER>/<REPO>` with your repository slug.
-
-### 2) Serve the frontend
-
-**Option A: Static server (recommended)**
-
-```bash
-npx serve frontend/public -l 3002
-# open http://localhost:3002
+```
+frontend/
+  public/
+    index.html   # Single-page UI (uses CDN: ethers v6 + ZAMA Relayer SDK)
+contracts/
+  InvisibleDistrictCleanliness.sol   # (optional) contract source if you keep it in repo
 ```
 
-**Option B: Node ESM server (if you use `server.js`)**
+---
+
+## 🚀 Quick Start (Frontend Only)
+
+**Prerequisites**
+
+* Node.js ≥ 18 (for running a local static server)
+* MetaMask (desktop) configured for **Sepolia**
+
+**1) Clone your repository**
 
 ```bash
-npm i
-# optional: echo -e "HOST=0.0.0.0\nPORT=3002" > .env
-npm run start
-# open http://localhost:3002
+git clone <your-repo-url>
+cd <your-repo>
 ```
 
-Requirements: **Node 18+**, MetaMask (or any EIP‑1193 wallet), and a small amount of Sepolia ETH for gas.
+**2) Serve the static page** (pick any):
 
----
+```bash
+# Option A: using `serve`
+npx serve frontend/public -p 5173
 
-## 🖥️ Using the dApp
+# Option B: using `http-server`
+npx http-server frontend/public -p 5173 -c-1
+```
 
-1. **Connect Wallet** (switch to **Sepolia** if prompted).
-2. **Create** a barter: set `Counterparty` and `Tolerance (%)` (e.g., 5 → ±5%, i.e., 500 bps). You’ll get a `barterId`.
-3. Both parties **enter a valuation** (same units, e.g., cents) and click **Submit & Maybe Compute**. If only one side submitted, the app waits for the other.
-4. Click **Force Compute** (optional) once both valuations exist.
-5. Click **Decrypt Result** to reveal the flag:
+Open [http://localhost:5173](http://localhost:5173) and click **Connect Wallet**.
 
-   * ✅ *Fair Exchange*
-   * ⛔ *Not Fair*
-
----
-
-## 🔐 Contract overview
-
-* Library: `@fhevm/solidity/lib/FHE.sol`
-* Types: `euint64` for valuations, `ebool` for result
-* Core ops: `FHE.lt`, `FHE.select`, `FHE.mul`, `FHE.le`
-* ACL: result is decryptable by both parties and marked **publicly decryptable** for the demo UI.
-* Key functions:
-
-  * `createBarter(address counterparty, uint16 tolBps) → uint256 id`
-  * `submitValuation(uint256 id, bytes32 handle, bytes proof)`
-  * `submitAndCompute(uint256 id, bytes32 handle, bytes proof) → ebool`
-  * `computeFairness(uint256 id) → ebool`
-  * `getResultHandle(uint256 id) → bytes32`
+> The page uses CDN imports for ethers v6 and the **official** ZAMA Relayer SDK.
 
 ---
 
 ## ⚙️ Configuration
 
-* **Contract address** can be edited in the input field at the top of the UI. Default:
-  `0x31aEeaf592237e405c2f31cc03Cc18d93634013c` (Sepolia)
-* **Tolerance** is UI‑supplied (converted to basis points on‑chain).
-* **Decryption mode**: demo uses `publicDecrypt`; switch to `userDecrypt` if you prefer participant‑only access.
+Most users won’t need changes. If you redeploy the contract or use a custom Relayer:
+
+* In `frontend/public/index.html`, update constants near the top of the script:
+
+  ```js
+  const CONTRACT_ADDRESS = "0xa6693f7F4f21715adEAb3461457A1195bddB366a"; // your deployed address
+  const RELAYER_URL = "https://relayer.testnet.zama.cloud";
+  const GATEWAY_URL = "https://gateway.sepolia.zama.ai/";
+  const KMS_ADDRESS = "0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC";
+  ```
+* Network: **Sepolia** (`chainId 11155111`). The UI auto‑prompts network switch in MetaMask.
 
 ---
 
-## 🧪 Troubleshooting
+## 🖱️ Using the App
 
-* **No result yet**: the counterparty likely hasn’t submitted; press **Info**, then **Decrypt Result** after both submit.
-* **Receipt parsing**: the UI always `await tx.wait()` before parsing logs.
-* **Network mismatch**: switch your wallet to **Sepolia** and reload.
-* **Static serving**: if COOP/COEP warnings appear, prefer the provided static server or a simple host that respects module headers.
+1. **Connect Wallet** — ensure you’re on **Sepolia**.
+2. **Pick District ID** (any positive integer), adjust **Noise** and **Trash** sliders.
+3. Click **Submit Encrypted** — sends encrypted ratings to the contract.
+4. Click **Publish Label** — recomputes and exposes label only; the UI decrypts it via `publicDecrypt`.
+5. (Owner) **Load / Save Thresholds** — tune `OK` and `CLEAN` boundaries per district.
 
 ---
 
-## 📚 References
+## 🔐 Smart Contract API (high‑level)
 
-* Zama Solidity FHE operations: [https://docs.zama.ai/protocol/solidity-guides/smart-contract/operations/](https://docs.zama.ai/protocol/solidity-guides/smart-contract/operations/)
-* Relayer SDK Guides: [https://docs.zama.ai/protocol/relayer-sdk-guides/](https://docs.zama.ai/protocol/relayer-sdk-guides/)
+* `submitRatings(uint256 districtId, externalEuint8 noiseExt, externalEuint8 trashExt, bytes proof)`
+  Accepts two encrypted `uint8` scores; updates encrypted sums & count (contract retains ACL for reuse).
+* `recomputeAndPublishLabel(uint256 districtId) → euint8`
+  Classifies average score without decrypting aggregates. Makes **only the label** publicly decryptable.
+* `getLastLabelHandle(uint256 districtId) → bytes32`
+  Returns ciphertext handle for the last label; decrypt via Relayer `publicDecrypt`.
+* `getThresholds(uint256) → (uint8 tOk, uint8 tClean)` — view.
+* `setThresholds(uint256, uint8, uint8)` — owner‑only.
+
+> Uses only **official** ZAMA libs:
+> `import { FHE, euint8, euint64, externalEuint8 } from "@fhevm/solidity/lib/FHE.sol"`
+
+---
+
+## 🛠️ Dev Notes (Optional)
+
+If you plan to modify and redeploy the contract:
+
+* **Compiler tip (stack too deep):** enable IR in Hardhat.
+
+  ```ts
+  // hardhat.config.ts
+  solidity: {
+    version: "0.8.24",
+    settings: {
+      optimizer: { enabled: true, runs: 200 },
+      viaIR: true,
+    },
+  }
+  ```
+* Keep FHE ops **out of view/pure** functions. Return handles instead.
+* For ACL use: `FHE.allow`, `FHE.allowThis`, and `FHE.makePubliclyDecryptable` as shown in code.
+
+---
+
+## 📥 Download
+
+* **Download the whole repo (ZIP):**
+  `https://github.com/<OWNER>/<REPO>/archive/refs/heads/main.zip`
+* **Direct download of the UI file:**
+  `https://raw.githubusercontent.com/<OWNER>/<REPO>/main/frontend/public/index.html`
+
+> Replace `<OWNER>/<REPO>` with your GitHub namespace. Once you push this README, both links will work automatically.
+
+---
+
+## 🧪 Test Checklist
+
+* [ ] Connects to Sepolia and switches chain if needed
+* [ ] Submits encrypted ratings without revealing raw numbers
+* [ ] Publishes and decrypts label (`BAD/OK/CLEAN`)
+* [ ] Owner can update thresholds per district
+
+---
+
+## 🙏 Acknowledgements
+
+* **ZAMA FHEVM** — Fully Homomorphic smart contracts on EVM.
+  Docs: [https://docs.zama.ai/protocol/solidity-guides/smart-contract/operations/](https://docs.zama.ai/protocol/solidity-guides/smart-contract/operations/)
 
 ---
 
 ## 📄 License
 
-MIT (or your preferred OSS license).
-
+MIT — see `LICENSE` file or choose a license that fits your repo.

@@ -11,9 +11,9 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
   log(`Network: ${network.name}`);
   log(`Deployer: ${deployer}`);
 
-  const contractFQN = "contracts/BlindBarter.sol:BlindBarter";
+  const contractFQN = "contracts/InvisibleDistrictCleanliness.sol:InvisibleDistrictCleanliness";
 
-  const res = await deploy("BlindBarter", {
+  const res = await deploy("InvisibleDistrictCleanliness", {
     from: deployer,
     contract: contractFQN,
     args: [],                 // constructor has no args
@@ -21,11 +21,11 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
     // gasLimit: 5_000_000,   // uncomment if you want to pin a limit
   });
 
-  log(`✅ BlindBarter deployed at: ${res.address}`);
+  log(`✅ InvisibleDistrictCleanliness deployed at: ${res.address}`);
 
   // sanity checks
   try {
-    const version: string = await read("BlindBarter", "version");
+    const version: string = await read("InvisibleDistrictCleanliness", "version");
     log(`ℹ️ version(): ${version}`);
   } catch (e) {
     log(`(warn) version() read failed: ${(e as Error).message}`);
@@ -35,5 +35,5 @@ const func: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
 };
 
 export default func;
-func.id = "deploy_BlindBarter";
-func.tags = ["BlindBarter"];
+func.id = "deploy_InvisibleDistrictCleanliness";
+func.tags = ["InvisibleDistrictCleanliness"];

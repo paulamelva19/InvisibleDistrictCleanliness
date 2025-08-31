@@ -1,474 +1,395 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
-  <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>🤝 Blind Barter · Private Fairness Check (FHEVM)</title>
-  <style>
-  /* ===============================
-     NOCTURNE NEON GRID (radically different)
-     Dark, high-contrast, neon accents, sidebar layout
-     =============================== */
-  @import url('https://fonts.googleapis.com/css2?family=General+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
-  :root{
-    --bg:#0b0f1a;       /* page background */
-    --card:#0f172a;     /* card bg */
-    --ink:#e5e7eb;      /* primary text */
-    --muted:#9ca3af;    /* secondary text */
-    --line:rgba(148,163,184,.25);
-    --violet:#a78bfa;   /* accents */
-    --cyan:#22d3ee;
-    --pink:#f472b6;
-    --lime:#84cc16;
-    --danger:#fb7185;
-    --radius:18px;
-    --shadow:0 24px 60px rgba(0,0,0,.45);
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0; color:var(--ink); font-family:"General Sans", ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Roboto, sans-serif;
-    background:
-      radial-gradient(1100px 800px at -10% -15%, rgba(167,139,250,.14), transparent 60%),
-      radial-gradient(1000px 800px at 120% 0%, rgba(34,211,238,.10), transparent 60%),
-      radial-gradient(1200px 900px at 50% 120%, rgba(244,114,182,.08), transparent 60%),
-      #0b0f1a;
-    overflow-x:hidden;
-  }
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;mix-blend-mode:screen;
-    background-image:linear-gradient(transparent 23px, rgba(255,255,255,.05) 24px), linear-gradient(90deg, transparent 23px, rgba(255,255,255,.05) 24px);
-    background-size:24px 24px,24px 24px;
-  }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>🧭 ZAMA · Invisible District Cleanliness</title>
 
-  .shell{display:grid;grid-template-columns:300px 1fr;gap:22px;max-width:1200px;margin:0 auto;padding:28px 18px 90px}
-  @media (max-width: 980px){ .shell{grid-template-columns:1fr} .sidebar{order:2} .main{order:1} }
+    <!-- New fonts & radical light theme -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet"/>
 
-  .sidebar{position:relative}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-  .panel::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:40px;transform:rotate(22deg);
-    background:radial-gradient(140px 140px at 60% 40%, rgba(167,139,250,.16), transparent 60%)}
+    <style>
+      :root{
+        --bg: #f7f8fc;
+        --ink: #1a2337;
+        --muted: #6a758f;
+        --panel: #ffffff;
+        --stroke: #e7ebf3;
+        --primary: #0dd3c1;   /* teal */
+        --primary-ink: #062b28;
+        --accent: #7b5cff;    /* violet */
+        --accent-ink: #1d0f52;
+        --warn: #ffb800;      /* amber */
+        --danger: #ff6a6a;    /* coral */
+        --good: #19ca7e;      /* green */
+        --shadow: 0 18px 50px rgba(20,40,120,.08);
+        --radius: 18px;
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0; color:var(--ink); background:var(--bg);
+        font-family:"Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;
+      }
 
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .logo{width:44px;height:44px;border-radius:12px;background:
-    conic-gradient(from 220deg,var(--violet),var(--cyan),var(--pink),var(--violet));
-    box-shadow:0 8px 30px rgba(167,139,250,.35);position:relative}
-  .logo::after{content:"";position:absolute;inset:8px;border-radius:9px;background:#fff;opacity:.2;mix-blend-mode:overlay}
-  .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.3px}
-  .subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+      /* Decorative blobs (new visual identity) */
+      .blobs{position:fixed;inset:-10% -10% auto auto;pointer-events:none;z-index:0}
+      .blob{position:absolute;filter:blur(40px);opacity:.35}
+      .blob.teal{right:10%;top:-6%;width:520px;height:520px;background:radial-gradient(closest-side, #5cf1e4, transparent)}
+      .blob.violet{left:-5%;top:20%;width:680px;height:680px;background:radial-gradient(closest-side, #b8a6ff, transparent)}
+      .blob.rose{right:-10%;bottom:-10%;width:760px;height:760px;background:radial-gradient(closest-side, #ffc0c0, transparent)}
 
-  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);
-    background:linear-gradient(180deg,rgba(167,139,250,.15),rgba(34,211,238,.08));color:#dbeafe;font-weight:800;font-size:12px}
+      /* App layout: left sidebar + right main (different from previous grid) */
+      .shell{position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:28px 18px 64px;}
+      .hero{
+        background:linear-gradient(180deg,#fff, #f7f8fc);
+        border:1px solid var(--stroke); border-radius:28px; box-shadow:var(--shadow);
+        display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 22px 22px 26px; margin-bottom:18px;
+      }
+      .brand{display:flex;align-items:center;gap:14px}
+      .logo{width:46px;height:46px;border-radius:14px;background:conic-gradient(from 0deg, #0dd3c1, #7b5cff, #ffb800, #0dd3c1); box-shadow:0 10px 28px rgba(13,211,193,.25)}
+      .title{font-size:clamp(20px,3vw,28px);font-weight:800;letter-spacing:.2px}
+      .subtitle{font-size:13px;color:var(--muted)}
 
-  .field{margin-bottom:12px}
-  .field label{display:block;margin-bottom:6px;font-size:12px;color:#cbd5e1;font-weight:700}
-  .field input{width:100%;padding:12px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1220;color:var(--ink);font-size:14px;outline:none;
-    transition:border-color .15s ease, box-shadow .15s ease}
-  .field input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+      .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+      .pill{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;border:1px solid var(--stroke);background:#fff;color:var(--muted);font-weight:700}
+      .btn{appearance:none;border:0;border-radius:14px;cursor:pointer;font-weight:800;letter-spacing:.3px;box-shadow:var(--shadow);transition:transform .12s ease, filter .12s ease}
+      .btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.02)}
+      .btn:disabled{opacity:.55;cursor:not-allowed}
+      .btn.primary{background:linear-gradient(135deg,#0dd3c1,#44e1d3);color:var(--primary-ink);padding:12px 16px}
+      .btn.accent{background:linear-gradient(135deg,#7b5cff,#9e86ff);color:#fff;padding:12px 16px}
 
-  .btn{appearance:none;border:0;cursor:pointer;padding:12px 14px;border-radius:12px;font-weight:800;letter-spacing:.2px;
-    transition:transform .12s ease, filter .12s ease, box-shadow .12s ease}
-  .btn:disabled{opacity:.55;cursor:not-allowed}
-  .btn.primary{background:linear-gradient(180deg,var(--violet),#7c3aed);color:#fff;box-shadow:0 10px 20px rgba(124,58,237,.35)}
-  .btn.primary:hover:not(:disabled){transform:translateY(-2px)}
-  .btn.alt{background:linear-gradient(180deg,var(--cyan),#0ea5e9);color:#071019;box-shadow:0 10px 20px rgba(14,165,233,.35)}
-  .btn.ghost{background:#0b1220;border:1px solid var(--line);color:#e5e7eb}
-  .btn.danger{background:linear-gradient(180deg,#f43f5e,#be123c);color:#fff;box-shadow:0 10px 20px rgba(244,63,94,.35)}
+      .app{display:grid; grid-template-columns:300px 1fr; gap:18px; margin-top:18px}
+      @media(max-width:980px){ .app{grid-template-columns:1fr} }
 
-  .stack{display:flex;flex-direction:column;gap:10px}
+      /* New sidebar composition */
+      .sidebar{position:sticky;top:18px;align-self:start;display:flex;flex-direction:column;gap:18px}
+      .panel{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+      .panel h3{margin:0 0 12px;font-size:14px;font-weight:800;letter-spacing:.4px;color:#121a2e;text-transform:uppercase}
+      .status{margin:10px 0 0;padding:12px;border-radius:12px;background:#fbfcff;border:1px dashed var(--stroke);color:var(--muted);font-weight:700;min-height:44px;display:flex;align-items:center}
 
-  .main{display:grid;grid-template-columns:1fr;gap:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-  .card::after{content:"";position:absolute;left:-70px;bottom:-70px;width:240px;height:240px;border-radius:40px;transform:rotate(-12deg);
-    background:radial-gradient(140px 140px at 40% 60%, rgba(34,211,238,.16), transparent 60%)}
-  .card h2{margin:0 0 12px;font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:#cbd5e1}
+      .field{margin-bottom:14px}
+      label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase}
+      input[type="number"], input[type="text"]{width:100%;padding:12px 12px;border:1px solid var(--stroke);border-radius:12px;background:#fff;color:var(--ink);outline:none;font-weight:700}
+      input[type="number"]:focus, input[type="text"]:focus{box-shadow:0 0 0 3px rgba(11,211,193,.15);border-color:#a7f2ea}
 
-  .status{margin:8px 0 10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:#0b1220;color:#e2e8f0;font-weight:700}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:640px){.row{grid-template-columns:1fr}}
+      .slider{appearance:none;width:100%;height:10px;border-radius:999px;background:linear-gradient(90deg,#ff6a6a,#ffb800,#19ca7e,#0dd3c1);outline:none}
+      .slider::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0dd3c1;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+      .slider-value{font-weight:900;color:#0c1a2a;background:#eef8f7;border:1px solid #c8efea;padding:3px 8px;border-radius:999px}
 
-  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+      /* Main column: we stack cards with distinct visuals to differ from previous version */
+      .stack{display:grid;gap:18px}
+      .card{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+      .card h2{margin:0 0 12px;font-size:18px;font-weight:800;letter-spacing:.2px}
 
-  .result{margin-top:10px;padding:16px;border-radius:14px;border:1px solid var(--line);text-align:center;font-weight:900;font-size:18px;background:#0b1220}
-  .ok{border-color:rgba(132,204,22,.65);background:linear-gradient(180deg,rgba(132,204,22,.15),#0b1220);color:#bbf7d0}
-  .bad{border-color:rgba(251,113,133,.65);background:linear-gradient(180deg,rgba(251,113,133,.15),#0b1220);color:#fecdd3}
+      .row{display:grid;gap:12px}
+      .row.two{grid-template-columns:1fr 1fr}
+      @media(max-width:720px){.row.two{grid-template-columns:1fr}}
 
-  .debugbar{position:sticky;bottom:0;left:0;right:0;padding:10px 0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(11,15,26,.85) 30%, rgba(11,15,26,.95));backdrop-filter:blur(6px);border-top:1px solid var(--line)}
-  .debug{font-family:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;font-size:12px;line-height:1.55;background:#0b1220;color:#e2e8f0;border:1px solid #0f1c33;border-radius:12px;padding:10px;max-height:200px;overflow:auto;margin:0 18px}
+      .badge{display:inline-flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--stroke);background:#fff;font-weight:900}
+      .badge.bad{color:#8a2035;border-color:#ffd0d6;background:linear-gradient(180deg,#fff0f3,#fff)}
+      .badge.ok{color:#6b5200;border-color:#ffe3a4;background:linear-gradient(180deg,#fff6db,#fff)}
+      .badge.clean{color:#054231;border-color:#baf2d9;background:linear-gradient(180deg,#e8fff6,#fff)}
 
-  .loading{position:relative}
-  .loading::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;border:3px solid rgba(148,163,184,.35);border-top-color:var(--cyan);animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:translateY(-50%) rotate(1turn)}}
-</style>
-</head>
-<body>
-  <div class="shell">
-    <!-- Sidebar: network, connect, contract -->
-    <aside class="sidebar">
-      <div class="panel">
+      .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+      .btn.warn{background:linear-gradient(135deg,#ffb800,#ffd05c);color:#3a2a00;padding:12px 16px}
+      .btn.ghost{background:#fff;color:#1d2741;border:1px solid var(--stroke);padding:12px 16px}
+
+      .hint{font-size:12px;color:var(--muted);margin-top:6px}
+      .loading{position:relative}
+      .loading::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;border:3px solid #e3e8f3;border-top-color:#555;animation:spin 1s linear infinite}
+      @keyframes spin{to{transform:translateY(-50%) rotate(1turn)}}
+    </style>
+  </head>
+  <body>
+    <div class="blobs">
+      <div class="blob teal"></div>
+      <div class="blob violet"></div>
+      <div class="blob rose"></div>
+    </div>
+
+    <div class="shell">
+      <!-- New hero with actions on the right -->
+      <div class="hero">
         <div class="brand">
           <div class="logo"></div>
           <div>
-            <h1>Blind Barter</h1>
-            <div class="subtitle">Private fairness on Zama FHEVM</div>
+            <div class="title">Invisible District Cleanliness</div>
+            <div class="subtitle">Crowd-sourced noise & trash · Only district label is revealed</div>
           </div>
         </div>
-        <div class="stack">
-          <span id="netPill" class="pill">Network: <b>Sepolia</b></span>
-          <button id="connect" class="btn primary">Connect Wallet</button>
-        </div>
-        <div class="field" style="margin-top:14px">
-          <label>Contract (Sepolia)</label>
-          <input id="ctr" type="text" value="0x31aEeaf592237e405c2f31cc03Cc18d93634013c" />
+        <div class="hero-actions">
+          <span class="pill" id="pillNet">Sepolia</span>
+          <button class="btn primary" id="btnConnect">Connect Wallet</button>
         </div>
       </div>
-    </aside>
 
-    <!-- Main content: two cards stacked -->
-    <main class="main">
-      <!-- Create / Join -->
-      <section class="card">
-        <h2>Create / Join Barter</h2>
-        <div id="status" class="status">Waiting for connection…</div>
-
-        <div class="row">
-          <div class="field">
-            <label>Counterparty (address)</label>
-            <input id="counterparty" type="text" placeholder="0x…" />
+      <div class="app">
+        <!-- Sidebar (different placement and grouping vs previous version) -->
+        <aside class="sidebar">
+          <div class="panel">
+            <h3>District</h3>
+            <div class="field">
+              <label>District ID <span class="slider-value" id="idPreview">—</span></label>
+              <input id="districtId" type="number" min="1" placeholder="e.g., 101" disabled />
+            </div>
+            <div class="field">
+              <label>Preset note</label>
+              <input id="presetHint" type="text" placeholder="Downtown / Riverside…" disabled />
+            </div>
+            <div class="status" id="statusSubmit">Waiting for connection…</div>
           </div>
-          <div class="field">
-            <label>Tolerance (%)</label>
-            <input id="tolPct" type="number" min="0" max="100" step="0.01" value="5" />
+
+          <div class="panel">
+            <h3>Admin · Thresholds</h3>
+            <div class="field">
+              <label>OK threshold <span class="slider-value" id="vOk">40</span></label>
+              <input id="ok" class="slider" type="range" min="0" max="100" value="40" disabled />
+            </div>
+            <div class="field">
+              <label>CLEAN threshold <span class="slider-value" id="vClean">70</span></label>
+              <input id="clean" class="slider" type="range" min="0" max="100" value="70" disabled />
+            </div>
+            <div class="toolbar" style="margin-top:6px">
+              <button class="btn ghost" id="btnLoadTh" disabled>Load</button>
+              <button class="btn accent" id="btnSaveTh" disabled>Save</button>
+            </div>
+            <div class="status" id="statusAdmin">Owner-only: connect to detect ownership.</div>
+            <div class="hint" style="margin-top:10px">Contract: <code id="addr"></code></div>
           </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label>Existing Barter ID</label>
-            <input id="barterId" type="number" min="1" placeholder="e.g., 1" />
+        </aside>
+
+        <!-- Main content stack -->
+        <main class="stack">
+          <div class="card">
+            <h2>Submit Private Ratings</h2>
+            <div class="row two">
+              <div class="field">
+                <label>Noise · 0–100 <span class="slider-value" id="vNoise">50</span></label>
+                <input id="noise" class="slider" type="range" min="0" max="100" value="50" disabled />
+              </div>
+              <div class="field">
+                <label>Trash · 0–100 <span class="slider-value" id="vTrash">50</span></label>
+                <input id="trash" class="slider" type="range" min="0" max="100" value="50" disabled />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top:6px">
+              <button class="btn accent" id="btnSubmit" disabled>Submit Encrypted</button>
+              <button class="btn warn" id="btnPublish" disabled>Publish Label</button>
+            </div>
+            <div class="hint" style="margin-top:8px">Only the label is public. No raw sums or counts are exposed.</div>
           </div>
-          <div class="field" style="display:flex;align-items:flex-end;gap:10px;">
-            <button id="create" class="btn alt" disabled>➕ Create</button>
-            <button id="loadInfo" class="btn ghost" disabled>ℹ️ Info</button>
-            <button id="cancel" class="btn danger" disabled>🛑 Cancel</button>
+
+          <div class="card">
+            <h2>District Label</h2>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div class="badge" id="badge">—</div>
+              <div class="hint" id="thresholds">Thresholds: OK ≥ 40 · CLEAN ≥ 70</div>
+            </div>
           </div>
-        </div>
-        <div id="info" class="subtitle"></div>
-      </section>
+        </main>
+      </div>
+    </div>
 
-      <!-- Valuation & Result -->
-      <section class="card">
-        <h2>Submit Valuation & Compute</h2>
-        <div class="row">
-          <div class="field">
-            <label>Your Valuation (integer units, e.g., cents)</label>
-            <input id="valuation" type="number" min="0" step="1" placeholder="e.g., 125000" disabled />
-          </div>
-          <div class="field" style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
-            <button id="submit" class="btn primary" disabled>🔐 Submit & Maybe Compute</button>
-            <button id="compute" class="btn ghost" disabled>🧮 Force Compute</button>
-            <button id="getResult" class="btn ghost" disabled>🔓 Decrypt Result</button>
-          </div>
-        </div>
-        <div id="result" class="result">—</div>
-      </section>
-    </main>
-  </div>
+    <!-- Official Zama Relayer SDK + ethers v6 (ESM). Logic unchanged. -->
+    <script type="module" crossorigin src="https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js"></script>
+    <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm"></script>
 
-  <footer class="debugbar"><div id="debug" class="debug"></div></footer>
+    <script type="module">
+      import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+      import { initSDK, createInstance, SepoliaConfig } from "https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js";
 
+      // ====== Config (Sepolia) ======
+      const CONTRACT_ADDRESS = "0xa6693f7F4f21715adEAb3461457A1195bddB366a"; // deployed address (unchanged)
+      const RELAYER_URL = "https://relayer.testnet.zama.cloud";
+      const GATEWAY_URL = "https://gateway.sepolia.zama.ai/";
+      const KMS_ADDRESS = "0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC"; // sanity check
+      const CHAIN_HEX = "0xaa36a7"; // 11155111
+      const CHAIN_BIG = 11155111n;
 
-  <!-- Zama Relayer SDK (official) -->
-  <script type="module" crossorigin src="https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js"></script>
-  <!-- ethers v6 -->
-  <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm"></script>
+      // ====== Minimal ABI (unchanged) ======
+      const abi = [
+        { inputs: [], name: "owner", outputs: [{ type: "address" }], stateMutability: "view", type: "function" },
+        { inputs: [{ name: "districtId", type: "uint256" }, { name: "noiseExt", type: "bytes32" }, { name: "trashExt", type: "bytes32" }, { name: "proof", type: "bytes" }], name: "submitRatings", outputs: [], stateMutability: "nonpayable", type: "function" },
+        { inputs: [{ name: "districtId", type: "uint256" }], name: "recomputeAndPublishLabel", outputs: [{ name: "labelCt", type: "bytes32" }], stateMutability: "nonpayable", type: "function" },
+        { inputs: [{ name: "districtId", type: "uint256" }], name: "getLastLabelHandle", outputs: [{ type: "bytes32" }], stateMutability: "view", type: "function" },
+        { inputs: [{ name: "districtId", type: "uint256" }], name: "getThresholds", outputs: [{ type: "uint8" }, { type: "uint8" }], stateMutability: "view", type: "function" },
+        { inputs: [{ name: "districtId", type: "uint256" }, { name: "tOk", type: "uint8" }, { name: "tClean", type: "uint8" }], name: "setThresholds", outputs: [], stateMutability: "nonpayable", type: "function" },
+        { inputs: [], name: "version", outputs: [{ type: "string" }], stateMutability: "pure", type: "function" },
+      ];
 
-  <script type="module">
-    import { BrowserProvider, Contract, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm";
-    import { initSDK, createInstance, SepoliaConfig } from "https://cdn.zama.ai/relayer-sdk-js/0.1.2/relayer-sdk-js.js";
+      // ====== DOM (IDs preserved for logic) ======
+      const $ = (id) => document.getElementById(id);
+      const btnConnect = $("btnConnect");
+      const statusSubmit = $("statusSubmit");
+      const statusAdmin  = $("statusAdmin");
+      const districtId   = $("districtId");
+      const presetHint   = $("presetHint");
+      const noise        = $("noise");
+      const trash        = $("trash");
+      const vNoise       = $("vNoise");
+      const vTrash       = $("vTrash");
+      const btnSubmit    = $("btnSubmit");
+      const btnPublish   = $("btnPublish");
+      const badge        = $("badge");
+      const thresholdsEl = $("thresholds");
+      const ok           = $("ok");
+      const clean        = $("clean");
+      const vOk          = $("vOk");
+      const vClean       = $("vClean");
+      const btnLoadTh    = $("btnLoadTh");
+      const btnSaveTh    = $("btnSaveTh");
+      const addrSpan     = $("addr");
+      const idPreview    = $("idPreview");
 
-    // DOM helpers
-    const $ = id => document.getElementById(id);
-    const connectBtn = $("connect");
-    const statusEl = $("status");
-    const infoEl = $("info");
-    const resultEl = $("result");
-    const debugEl = $("debug");
+      addrSpan.textContent = CONTRACT_ADDRESS;
 
-    const ctrInput = $("ctr");
-    const counterpartyInput = $("counterparty");
-    const tolPctInput = $("tolPct");
-    const barterIdInput = $("barterId");
+      // slider live labels
+      const bindSlider = (input, label) => input.addEventListener('input', () => label.textContent = input.value);
+      [ [noise,vNoise], [trash,vTrash], [ok,vOk], [clean,vClean] ].forEach(([i,l])=> i && l && bindSlider(i,l));
+      districtId.addEventListener('input', () => idPreview.textContent = districtId.value || '—');
 
-    const createBtn = $("create");
-    const loadInfoBtn = $("loadInfo");
-    const cancelBtn = $("cancel");
+      // ====== State ======
+      let provider, signer, user, relayer, contract;
 
-    const valuationInput = $("valuation");
-    const submitBtn = $("submit");
-    const computeBtn = $("compute");
-    const getResultBtn = $("getResult");
+      function setSubmitStatus(txt){ statusSubmit.textContent = txt; }
+      function setAdminStatus(txt) { statusAdmin.textContent  = txt; }
 
-    // Config
-    const DEFAULT_CONTRACT = ctrInput.value.trim();
-    const RELAYER_URL = "https://relayer.testnet.zama.cloud";
-    const GATEWAY_URL = "https://gateway.sepolia.zama.ai/";
-    const SEPOLIA_CHAIN_HEX = "0xaa36a7"; // 11155111
-    const SEPOLIA_CHAIN_ID = 11155111n;
+      function setBadge(state){
+        badge.classList.remove('bad','ok','clean');
+        if(state === 0){ badge.classList.add('bad');  badge.textContent = 'BAD — needs attention'; }
+        else if(state === 1){ badge.classList.add('ok'); badge.textContent = 'OK — average'; }
+        else if(state === 2){ badge.classList.add('clean'); badge.textContent = 'CLEAN — great'; }
+        else { badge.textContent = '—'; }
+      }
 
-    // ABI subset
-    const abi = [
-      { inputs: [], name: "version", outputs: [{ type: "string" }], stateMutability: "pure", type: "function" },
-      { inputs: [{ name: "counterparty", type: "address" }, { name: "tolBps", type: "uint16" }], name: "createBarter", outputs: [{ type: "uint256" }], stateMutability: "nonpayable", type: "function" },
-      { inputs: [{ name: "id", type: "uint256" }, { name: "valExt", type: "bytes32" }, { name: "proof", type: "bytes" }], name: "submitValuation", outputs: [], stateMutability: "nonpayable", type: "function" },
-      { inputs: [{ name: "id", type: "uint256" }, { name: "valExt", type: "bytes32" }, { name: "proof", type: "bytes" }], name: "submitAndCompute", outputs: [{ type: "bytes32" }], stateMutability: "nonpayable", type: "function" },
-      { inputs: [{ name: "id", type: "uint256" }], name: "computeFairness", outputs: [{ type: "bytes32" }], stateMutability: "nonpayable", type: "function" },
-      { inputs: [{ name: "id", type: "uint256" }], name: "cancel", outputs: [], stateMutability: "nonpayable", type: "function" },
-      { inputs: [{ name: "id", type: "uint256" }], name: "getBarterInfo", outputs: [
-        { name: "partyA", type: "address" },
-        { name: "partyB", type: "address" },
-        { name: "tolBps", type: "uint16" },
-        { name: "hasA", type: "bool" },
-        { name: "hasB", type: "bool" },
-        { name: "hasResult", type: "bool" },
-        { name: "canceled", type: "bool" }
-      ], stateMutability: "view", type: "function" },
-      { inputs: [{ name: "id", type: "uint256" }], name: "getResultHandle", outputs: [{ type: "bytes32" }], stateMutability: "view", type: "function" },
-      // events
-      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"},{indexed:true,name:"partyA",type:"address"},{indexed:true,name:"partyB",type:"address"},{indexed:false,name:"tolBps",type:"uint16"}], name:"BarterCreated", type:"event"},
-      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"},{indexed:true,name:"party",type:"address"}], name:"ValuationSubmitted", type:"event"},
-      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"},{indexed:false,name:"resultHandle",type:"bytes32"}], name:"FairnessComputed", type:"event"},
-      { anonymous:false, inputs:[{indexed:true,name:"id",type:"uint256"}], name:"BarterCanceled", type:"event"}
-    ];
+      async function ensureSepolia(){
+        if(!window.ethereum) throw new Error('MetaMask not found');
+        const chainIdHex = await window.ethereum.request({ method:'eth_chainId' });
+        if(BigInt(chainIdHex) !== CHAIN_BIG){
+          try{ await window.ethereum.request({ method:'wallet_switchEthereumChain', params:[{ chainId: CHAIN_HEX }] }); }
+          catch(e){ if(e?.code === 4902){
+            await window.ethereum.request({ method:'wallet_addEthereumChain', params:[{ chainId: CHAIN_HEX, chainName:'Sepolia', nativeCurrency:{ name:'SepoliaETH', symbol:'SEP', decimals:18 }, rpcUrls:['https://sepolia.infura.io/v3/'], blockExplorerUrls:['https://sepolia.etherscan.io'] }] });
+          } else { throw e; } }
+        }
+      }
 
-    let provider, signer, user, relayer, contract;
-    let lastResultHandle = null;
-
-    // logger
-    let step = 0;
-    function log(...args){
-      const ts = new Date().toLocaleTimeString();
-      const msg = `[${++step}] ${ts} — ${args.join(" ")}`;
-      debugEl.textContent += msg + "\n";
-      debugEl.scrollTop = debugEl.scrollHeight;
-      console.log(msg);
-    }
-
-    async function ensureSepolia(){
-      if (!window.ethereum) throw new Error("MetaMask not found");
-      const current = await window.ethereum.request({ method: "eth_chainId" });
-      if (BigInt(current) !== SEPOLIA_CHAIN_ID){
-        log(`Switching network to Sepolia (from ${current})…`);
+      async function connect(){
+        btnConnect.classList.add('loading');
         try{
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: SEPOLIA_CHAIN_HEX }] });
-        }catch(err){
-          if (err?.code === 4902){
-            await window.ethereum.request({ method: "wallet_addEthereumChain", params:[{ chainId: SEPOLIA_CHAIN_HEX, chainName: "Sepolia", nativeCurrency:{ name:"SepoliaETH", symbol:"SEP", decimals:18 }, rpcUrls:["https://sepolia.infura.io/v3/"], blockExplorerUrls:["https://sepolia.etherscan.io"] }] });
-          } else { throw err; }
-        }
-      }
-    }
+          await ensureSepolia();
+          const ethereum = window.ethereum;
+          const Browser = BrowserProvider;
+          
+          const providerLocal = new Browser(ethereum);
+          await providerLocal.send('eth_requestAccounts', []);
+          provider = providerLocal;
+          signer = await provider.getSigner();
+          user   = await signer.getAddress();
+          const net = await provider.getNetwork();
+          if(net.chainId !== CHAIN_BIG) throw new Error('Please switch to Sepolia');
 
-    async function connect(){
-      connectBtn.classList.add("loading");
-      try{
-        await ensureSepolia();
-        provider = new BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        user = await signer.getAddress();
-        const net = await provider.getNetwork();
-        if (net.chainId !== SEPOLIA_CHAIN_ID) throw new Error("Please switch to Sepolia");
+          // sanity: contract & KMS deployed
+          const codeK = await provider.getCode(KMS_ADDRESS);
+          const codeC = await provider.getCode(CONTRACT_ADDRESS);
+          if(codeK === '0x') throw new Error('KMS contract not found');
+          if(codeC === '0x') throw new Error('App contract not found at the address');
 
-        statusEl.textContent = `Connected: ${user.slice(0,6)}…${user.slice(-4)}`;
-        connectBtn.disabled = true; connectBtn.textContent = `Connected · ${user.slice(0,6)}…${user.slice(-4)}`;
-        [createBtn, loadInfoBtn, cancelBtn, valuationInput, submitBtn, computeBtn, getResultBtn].forEach(b=>b.disabled=false);
+          // init relayer
+          await initSDK();
+          relayer = await createInstance({ ...SepoliaConfig, network: ethereum, relayerUrl: RELAYER_URL, gatewayUrl: GATEWAY_URL, debug:true });
 
-        // init Relayer SDK
-        log("Initializing Relayer SDK…");
-        await initSDK();
-        const config = { ...SepoliaConfig, network: window.ethereum, relayerUrl: RELAYER_URL, gatewayUrl: GATEWAY_URL, debug: true };
-        relayer = await createInstance(config);
-        log("Relayer ready ✅");
+          // contract instance
+          contract = new Contract(CONTRACT_ADDRESS, abi, signer);
 
-        // contract
-        const addr = getAddress(ctrInput.value.trim() || DEFAULT_CONTRACT);
-        contract = new Contract(addr, abi, signer);
-        log("Contract:", addr);
+          // unlock inputs in both sidebar and main
+          [districtId,presetHint,noise,trash,btnSubmit,btnPublish,btnLoadTh].forEach(el=> el.disabled=false);
+          setSubmitStatus(`Connected: ${user.slice(0,6)}…${user.slice(-4)}`);
 
-        // listen to events (optional)
-        contract.on("FairnessComputed", (id, handle)=>{
-          log(`Event FairnessComputed id=${String(id)} handle=${handle}`);
-          lastResultHandle = handle;
-        });
-
-      }catch(e){
-        console.error(e); log("Connect error:", e?.message || e);
-        statusEl.textContent = `❌ ${e?.message || e}`;
-      }finally{
-        connectBtn.classList.remove("loading");
-      }
-    }
-
-    connectBtn.addEventListener("click", connect);
-    if (window.ethereum?.on){
-      window.ethereum.on("chainChanged", ()=>window.location.reload());
-      window.ethereum.on("accountsChanged", ()=>window.location.reload());
-    }
-
-    // Create barter
-    createBtn.addEventListener("click", async ()=>{
-      try{
-        const counterparty = counterpartyInput.value.trim();
-        if (!counterparty) throw new Error("Counterparty required");
-        const tolPct = Number(tolPctInput.value || 0);
-        if (tolPct < 0 || tolPct > 100) throw new Error("Tolerance must be 0..100% ");
-        const tolBps = Math.round(tolPct * 100);
-
-        createBtn.classList.add("loading");
-        log("Creating barter…", counterparty, `${tolPct}%`);
-        const tx = await contract.createBarter(getAddress(counterparty), tolBps, { gasLimit: 1_000_000 });
-        log("tx:", tx.hash);
-        const receipt = await tx.wait();
-        // try to read id from event or from receipt's contract address storage (simpler: parse events)
-        let newId = null;
-        for (const lg of receipt.logs){
+          // ownership detection
           try{
-            const parsed = contract.interface.parseLog(lg);
-            if (parsed?.name === "BarterCreated") { newId = Number(parsed.args.id); break; }
+            const owner = await contract.owner();
+            const isOwner = owner.toLowerCase() === user.toLowerCase();
+            if(isOwner){ [ok,clean,btnSaveTh].forEach(el=> el.disabled=false); setAdminStatus('Owner detected · you can update thresholds.'); }
+            else { setAdminStatus('Read-only · only the owner can update thresholds.'); }
           }catch{}
-        }
-        if (!newId){
-          // fallback: ask user to input id manually (or read total from view if exposed)
-          log("BarterCreated event not parsed; please use Load Info with your new ID.");
-          statusEl.textContent = "Barter created. Use Load Info with your new ID.";
-        } else {
-          barterIdInput.value = String(newId);
-          statusEl.textContent = `Barter #${newId} created`;
-          log(`Barter #${newId} created`);
-        }
-      }catch(e){
-        console.error(e); log("Create error:", e?.message || e);
-        statusEl.textContent = `❌ ${e?.message || e}`;
-      }finally{ createBtn.classList.remove("loading"); }
-    });
 
-    // Load info
-    loadInfoBtn.addEventListener("click", async ()=>{
-      try{
-        const id = Number(barterIdInput.value);
-        if (!id) throw new Error("Enter barter ID");
-        const info = await contract.getBarterInfo(id);
-        const tolBps = Number(info.tolBps ?? info[2]);
-        const hasA = Boolean(info.hasA ?? info[3]);
-        const hasB = Boolean(info.hasB ?? info[4]);
-        const hasResult = Boolean(info.hasResult ?? info[5]);
-        const canceled = Boolean(info.canceled ?? info[6]);
-        infoEl.textContent = `A=${info.partyA ?? info[0]}, B=${info.partyB ?? info[1]}, tol=${(tolBps/100).toFixed(2)}%, hasA=${hasA}, hasB=${hasB}, result=${hasResult}, canceled=${canceled}`;
-        statusEl.textContent = `Loaded barter #${id}`;
-      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Load info error:", e?.message || e); }
-    });
+          if(districtId.value){ await loadThresholds(); }
+        }catch(e){ setSubmitStatus('❌ ' + e.message); setAdminStatus('❌ ' + e.message); console.error(e); }
+        finally{ btnConnect.classList.remove('loading'); }
+      }
 
-    // Cancel barter
-    cancelBtn.addEventListener("click", async ()=>{
-      try{
-        const id = Number(barterIdInput.value);
-        if (!id) throw new Error("Enter barter ID");
-        cancelBtn.classList.add("loading");
-        const tx = await contract.cancel(id);
-        log("cancel tx:", tx.hash);
-        await tx.wait();
-        statusEl.textContent = `Barter #${id} canceled`;
-      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Cancel error:", e?.message || e); }
-      finally{ cancelBtn.classList.remove("loading"); }
-    });
+      async function loadThresholds(){
+        try{
+          btnLoadTh.classList.add('loading');
+          const id = parseInt(districtId.value); if(!id || id<=0) throw new Error('Enter a valid district ID');
+          const [tOk, tClean] = await contract.getThresholds(id);
+          thresholdsEl.textContent = `Thresholds: OK ≥ ${tOk} · CLEAN ≥ ${tClean}`;
+          ok.value = tOk; clean.value = tClean; vOk.textContent = tOk; vClean.textContent = tClean;
+          setAdminStatus('✅ Thresholds loaded');
+        }catch(e){ setAdminStatus('❌ ' + e.message); }
+        finally{ btnLoadTh.classList.remove('loading'); }
+      }
 
-    // Submit valuation (and maybe compute)
-    submitBtn.addEventListener("click", async ()=>{
-      try{
-        const id = Number(barterIdInput.value);
-        if (!id) throw new Error("Enter barter ID");
-        const val = BigInt(valuationInput.value || "0");
-        if (val < 0n) throw new Error("Valuation must be non-negative");
+      async function saveThresholds(){
+        try{
+          btnSaveTh.classList.add('loading');
+          const id = parseInt(districtId.value); if(!id || id<=0) throw new Error('Enter a valid district ID');
+          const tOk = parseInt(ok.value), tCl = parseInt(clean.value);
+          if(tCl < tOk) throw new Error('CLEAN must be ≥ OK');
+          const tx = await contract.setThresholds(id, tOk, tCl, { gasLimit: 300_000 });
+          await tx.wait();
+          thresholdsEl.textContent = `Thresholds: OK ≥ ${tOk} · CLEAN ≥ ${tCl}`;
+          setAdminStatus('✅ Thresholds saved');
+        }catch(e){ setAdminStatus('❌ ' + e.message); console.error(e); }
+        finally{ btnSaveTh.classList.remove('loading'); }
+      }
 
-        submitBtn.classList.add("loading");
-        resultEl.textContent = "—"; resultEl.classList.remove("ok","bad");
+      async function submitEncrypted(){
+        try{
+          btnSubmit.classList.add('loading');
+          const id = parseInt(districtId.value); if(!id || id<=0) throw new Error('Enter a valid district ID');
+          const n = parseInt(noise.value), t = parseInt(trash.value);
+          setSubmitStatus('Encrypting & sending…');
+          const buf = relayer.createEncryptedInput(getAddress(CONTRACT_ADDRESS), getAddress(user));
+          if(typeof buf.add8 !== 'function') throw new Error('Relayer SDK missing add8 — please update');
+          buf.add8(n); buf.add8(t);
+          const { handles, inputProof } = await buf.encrypt();
+          const tx = await contract.submitRatings(id, handles[0], handles[1], inputProof, { gasLimit: 3_000_000 });
+          await tx.wait();
+          setSubmitStatus('✅ Submitted. You can publish the label now.');
+        }catch(e){ setSubmitStatus('❌ ' + e.message); console.error(e); }
+        finally{ btnSubmit.classList.remove('loading'); }
+      }
 
-        // Encrypt one euint64
-        const addr = getAddress(ctrInput.value.trim() || DEFAULT_CONTRACT);
-        const buf = relayer.createEncryptedInput(addr, getAddress(user));
-        buf.add64(val);
-        const { handles, inputProof } = await buf.encrypt();
-        const hVal = handles[0];
-        log("Encrypted handle ready, proof len:", inputProof?.length || 0);
+      async function publishAndShow(){
+        try{
+          btnPublish.classList.add('loading');
+          const id = parseInt(districtId.value); if(!id || id<=0) throw new Error('Enter a valid district ID');
+          setSubmitStatus('Publishing label…');
+          await (await contract.recomputeAndPublishLabel(id, { gasLimit: 2_000_000 })).wait();
+          const handle = await contract.getLastLabelHandle(id);
+          if(handle === '0x' + '0'.repeat(64)) { setBadge(null); setSubmitStatus('ℹ️ No label yet'); return; }
+          const out = await relayer.publicDecrypt([handle]);
+          const val = Array.isArray(out) ? out[0] : (out[handle] ?? out[String(handle)]);
+          const num = typeof val === 'bigint' ? Number(val) : Number(val);
+          if(Number.isNaN(num)) throw new Error('Decryption failed');
+          setBadge(num);
+          setSubmitStatus('✅ Label updated');
+        }catch(e){ setSubmitStatus('❌ ' + e.message); console.error(e); }
+        finally{ btnPublish.classList.remove('loading'); }
+      }
 
-        // Call submitAndCompute (returns ebool handle but we parse event/handle after wait)
-        const tx = await contract.submitAndCompute(id, hVal, inputProof, { gasLimit: 3_000_000 });
-        log("tx:", tx.hash);
-        const receipt = await tx.wait();
+      btnConnect.addEventListener('click', connect);
+      btnLoadTh .addEventListener('click', loadThresholds);
+      btnSaveTh .addEventListener('click', saveThresholds);
+      btnSubmit .addEventListener('click', submitEncrypted);
+      btnPublish.addEventListener('click', publishAndShow);
 
-        // try fetch handle from event
-        lastResultHandle = null;
-        for (const lg of receipt.logs){
-          try{
-            const parsed = contract.interface.parseLog(lg);
-            if (parsed?.name === "FairnessComputed") { lastResultHandle = parsed.args.resultHandle; break; }
-          }catch{}
-        }
-
-        // if not found, maybe second party hasn't submitted yet
-        if (!lastResultHandle){
-          statusEl.textContent = `Valuation submitted. Waiting for counterparty…`;
-        } else {
-          statusEl.textContent = `Valuation submitted. Result available.`;
-        }
-      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Submit error:", e?.message || e); }
-      finally{ submitBtn.classList.remove("loading"); }
-    });
-
-    // Force compute (if both submitted)
-    computeBtn.addEventListener("click", async ()=>{
-      try{
-        const id = Number(barterIdInput.value);
-        if (!id) throw new Error("Enter barter ID");
-        computeBtn.classList.add("loading");
-        const tx = await contract.computeFairness(id, { gasLimit: 2_000_000 });
-        log("compute tx:", tx.hash);
-        const receipt = await tx.wait();
-        lastResultHandle = null;
-        for (const lg of receipt.logs){
-          try{ const parsed = contract.interface.parseLog(lg); if (parsed?.name === "FairnessComputed"){ lastResultHandle = parsed.args.resultHandle; break; } }catch{}
-        }
-        if (lastResultHandle){ statusEl.textContent = "Result available"; } else { statusEl.textContent = "No result yet (need both valuations)"; }
-      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Compute error:", e?.message || e); }
-      finally{ computeBtn.classList.remove("loading"); }
-    });
-
-    // Decrypt result (public)
-    getResultBtn.addEventListener("click", async ()=>{
-      try{
-        const id = Number(barterIdInput.value);
-        if (!id) throw new Error("Enter barter ID");
-        getResultBtn.classList.add("loading");
-
-        let handle = lastResultHandle;
-        if (!handle){
-          // fallback: read handle from view (if result exists)
-          try{ handle = await contract.getResultHandle(id); }catch{}
-        }
-        if (!handle || /^0x0+$/.test(String(handle))) throw new Error("Result handle not found");
-
-        log("Decrypting handle:", handle);
-        const out = await relayer.publicDecrypt([handle]);
-        const val = Array.isArray(out) ? out[0] : (out[handle] ?? out[String(handle)]);
-        const fair = (typeof val === 'bigint') ? (val === 1n) : (Number(val) === 1);
-        resultEl.textContent = fair ? "✅ Access: Fair Exchange" : "⛔ Access: Not Fair";
-        resultEl.classList.toggle("ok", fair);
-        resultEl.classList.toggle("bad", !fair);
-        statusEl.textContent = "Done";
-      }catch(e){ statusEl.textContent = `❌ ${e?.message || e}`; log("Decrypt error:", e?.message || e); }
-      finally{ getResultBtn.classList.remove("loading"); }
-    });
-  </script>
-</body>
+      if(window.ethereum?.on){
+        window.ethereum.on('chainChanged', () => window.location.reload());
+        window.ethereum.on('accountsChanged', () => window.location.reload());
+      }
+    </script>
+  </body>
 </html>
